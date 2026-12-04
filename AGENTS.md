@@ -36,7 +36,7 @@ Real mismatches that should be fixed:
 
 - This is a static site. There is no application build toolchain; `scripts/build-pages.sh` assembles the public artifact and content-hashes script filenames.
 - Deployment happens by pushing `main` to `origin`.
-- GitHub Actions builds the public artifact with `scripts/build-pages.sh` and syncs it to the `aiforwork.courses` and `www.aiforwork.courses` buckets in Yandex Object Storage.
+- GitHub Actions builds the public artifact with `scripts/build-pages.sh` and syncs it to the `aiforwork.courses` bucket in Yandex Object Storage. The `www.aiforwork.courses` bucket holds no site copy: the workflow sets its website configuration to `RedirectAllRequestsTo` `https://aiforwork.courses`, so `www` answers 301 with the path preserved.
 - The custom domain `aiforwork.courses` points to the bucket through Namecheap DNS. HTTPS is provided by Yandex Certificate Manager.
 - After pushing, verify the deployed page at `https://aiforwork.courses/`.
 - DNS and browser caching can delay visible updates briefly. Use a cache-busting query string if needed, for example `https://aiforwork.courses/?v=<commit>`.
@@ -58,6 +58,13 @@ The `Verify deployed pages` step fails the run if the live HTML lacks `og:image`
 - The landing head declares `og:title`, `og:description`, `og:image` (1200×630 `images/og-cover.jpg`), `og:url`, `og:locale` and `twitter:card`. Update them when the hero copy changes, together with `index.md` metadata block.
 - `scripts/og-cover/card.html` is the source of the cover image; render and re-encode commands are in the file header. Fonts load from Google Fonts, so rendering needs network.
 - Telegram caches previews per URL. After deploy, refresh through @WebpageBot or post the link with a cache-busting query string.
+
+## Search (SEO)
+
+- The single indexable host is `https://aiforwork.courses/`; `www` redirects to it and the landing declares `<link rel="canonical">`.
+- `robots.txt` allows everything and points to `sitemap.xml`. The sitemap lists only pages meant for search: the landing, `/webinar/checklist/`, `/webinar/presentation/`. Add a page there when it should be found through search; utility pages, short-link redirects and experiments carry `<meta name="robots" content="noindex">` instead and stay out of the sitemap. Do not block noindex pages in `robots.txt`: crawlers must load them to see the noindex.
+- `<title>`, description and the JSON-LD `Course` block (price, authors, workload) are defined in the `index.md` metadata block. Update the JSON-LD whenever the visible price or authors change.
+- The `Verify deployed pages` step checks the live canonical, `robots.txt`, `sitemap.xml` and the `www` redirect.
 
 ## Payments, Promo Codes, and Short Links
 

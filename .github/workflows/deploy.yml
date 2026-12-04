@@ -70,17 +70,27 @@ jobs:
           }
 
           sync_bucket aiforwork.courses
-          sync_bucket www.aiforwork.courses
+
+          # www — не копия сайта, а постоянный редирект на основной домен:
+          # одна каноническая версия страницы для поисковиков.
+          aws s3api put-bucket-website \
+            --bucket www.aiforwork.courses \
+            --region ru-central1 \
+            --endpoint-url https://storage.yandexcloud.net \
+            --website-configuration '{"RedirectAllRequestsTo":{"HostName":"aiforwork.courses","Protocol":"https"}}'
 
       - name: Verify deployed pages
         run: |
           curl --fail --silent --show-error https://website.yandexcloud.net/aiforwork.courses/ >/dev/null
-          curl --fail --silent --show-error https://website.yandexcloud.net/www.aiforwork.courses/ >/dev/null
+          curl --silent --show-error --head https://www.aiforwork.courses/webinar/ | grep --ignore-case --quiet '^location: https://aiforwork.courses/webinar/'
           curl --fail --silent --show-error https://website.yandexcloud.net/aiforwork.courses/webinar/presentation/ >/dev/null
           curl --fail --silent --show-error https://website.yandexcloud.net/aiforwork.courses/aivolution/ >/dev/null
 
           # Link preview and cache policy must be live, not just committed.
           base=https://website.yandexcloud.net/aiforwork.courses
+          curl --fail --silent --show-error "$base/" | grep --quiet '<link rel="canonical" href="https://aiforwork.courses/">'
+          curl --fail --silent --show-error "$base/robots.txt" | grep --quiet '^Sitemap: https://aiforwork.courses/sitemap.xml'
+          curl --fail --silent --show-error "$base/sitemap.xml" | grep --quiet '<loc>https://aiforwork.courses/</loc>'
           curl --fail --silent --show-error "$base/" | grep --quiet 'property="og:image"'
           curl --silent --show-error --head "$base/" | grep --ignore-case --quiet 'cache-control: public, max-age=60'
           curl --silent --show-error --head "$base/images/og-cover.jpg" | grep --ignore-case --quiet 'cache-control: public, max-age=86400'
