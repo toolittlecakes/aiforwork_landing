@@ -65,6 +65,7 @@ The `Verify deployed pages` step fails the run if the live HTML lacks `og:image`
 - `robots.txt` allows everything and points to `sitemap.xml`. The sitemap lists only pages meant for search: the landing, `/webinar/checklist/`, `/webinar/presentation/`. Add a page there when it should be found through search; utility pages, short-link redirects and experiments carry `<meta name="robots" content="noindex">` instead and stay out of the sitemap. Do not block noindex pages in `robots.txt`: crawlers must load them to see the noindex.
 - `<title>`, description and the JSON-LD `Course` block (price, authors, workload) are defined in the `index.md` metadata block. Update the JSON-LD whenever the visible price or authors change.
 - The `Verify deployed pages` step checks the live canonical, `robots.txt`, `sitemap.xml` and the `www` redirect.
+- Ownership verification: Google Search Console (URL-prefix property `https://aiforwork.courses/`) uses the `google-site-verification` meta tag in `index.html`; Yandex Webmaster uses the root file `yandex_a6ca1cd7e4f58881.html`. Removing either drops the verification.
 
 ## Payments, Promo Codes, and Short Links
 

@@ -23,6 +23,7 @@ copy_file .nojekyll
 copy_file favicon.svg
 copy_file robots.txt
 copy_file sitemap.xml
+copy_file yandex_a6ca1cd7e4f58881.html
 copy_file index.html
 copy_file assets/course-start.js
 copy_file assets/intro-experiment.js
@@ -103,6 +104,7 @@ for required_path in \
   index.html \
   robots.txt \
   sitemap.xml \
+  yandex_a6ca1cd7e4f58881.html \
   assets/intro/meet-the-authors-d28a7f506a34.mp4 \
   assets/intro/meet-the-authors-c5efcd53e819.webp \
   aiexee/index.html \
