@@ -1020,6 +1020,25 @@ blockquote p + p,
   color: #c0331b;
   font-size: 14px;
 }
+.payment-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  cursor: pointer;
+}
+.payment-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.payment-check-hint {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.price-link + .price-link { margin-top: 10px; }
 .payment-promo-toggle {
   margin-top: 14px;
   padding: 0;
@@ -2203,6 +2222,7 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
           <p class="price-amount"><span class="price-original">10&nbsp;000&nbsp;₽</span><span class="price-discounted" data-promo-price hidden></span></p>
           <p class="price-promo-note" data-promo-note aria-live="polite" hidden></p>
           <a class="price-link" href="#payment" data-payment-trigger data-offer-id="automarathon" data-offer-label="Участие в марафоне" data-offer-amount="10 000 ₽">Оплатить</a>
+          <a class="price-link" href="#payment" data-payment-gift-trigger>Купить в подарок</a>
           <svg class="genie price-genie" viewBox="780 60 420 330" aria-hidden="true">
             <image href="/images/marathon-genie.webp" width="1254" height="1254"/>
           </svg>
@@ -2223,12 +2243,17 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
       <div class="payment-modal-body">
         <p class="payment-modal-tariff" id="payment-modal-tariff"></p>
         <form class="payment-form" id="payment-form" novalidate>
+          <label class="payment-check">
+            <input type="checkbox" name="gift">
+            <span>Покупаю в подарок</span>
+          </label>
+          <p class="payment-check-hint" id="payment-gift-hint" hidden>После оплаты вы получите ссылку на активацию в боте — перешлите её тому, кому дарите.</p>
           <label class="payment-field">
             <span>Email — на него придёт чек</span>
             <input type="email" name="email" required autocomplete="email" placeholder="you@example.com">
           </label>
           <label class="payment-field">
-            <span>Telegram — чтобы добавить вас в чат курса (необязательно)</span>
+            <span id="payment-telegram-label">Telegram — чтобы добавить вас в чат курса (необязательно)</span>
             <input type="text" name="telegram" autocomplete="off" placeholder="@username">
           </label>
           <button type="button" class="payment-promo-toggle" id="payment-promo-toggle">Есть промокод?</button>
@@ -2654,11 +2679,16 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
   const closeButtons = [...modal.querySelectorAll("[data-payment-modal-close]")];
   const paymentTrigger = document.querySelector("[data-payment-trigger]");
   const priceCard = paymentTrigger?.closest(".price-card");
+  const giftTrigger = priceCard?.querySelector("[data-payment-gift-trigger]");
   const promoPrice = priceCard?.querySelector("[data-promo-price]");
   const promoNote = priceCard?.querySelector("[data-promo-note]");
-  if (!paymentTrigger || !priceCard || !promoPrice || !promoNote) return;
+  if (!paymentTrigger || !priceCard || !giftTrigger || !promoPrice || !promoNote) return;
+  const giftInput = form.elements.gift;
+  const giftHint = modal.querySelector("#payment-gift-hint");
+  const telegramLabel = modal.querySelector("#payment-telegram-label");
   const urlPromoCode = new URLSearchParams(window.location.search).get("promo")?.trim();
   let lastTrigger = null;
+  let lastOpener = null;
   let offerId = null;
   let appliedPromo = null;
   let linkedPromo = null;
@@ -2719,16 +2749,28 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
     document.dispatchEvent(new CustomEvent("promo:applied", { detail: { code: promo.code } }));
   }
 
-  function openModal(trigger) {
+  function renderGift() {
+    giftHint.hidden = !giftInput.checked;
+    telegramLabel.textContent = giftInput.checked
+      ? "Ваш Telegram — для связи (необязательно)"
+      : "Telegram — чтобы добавить вас в чат курса (необязательно)";
+  }
+
+  giftInput.addEventListener("change", renderGift);
+
+  function openModal(trigger, opener, isGift) {
     if (submitting || checkingPromo) {
       modal.hidden = false;
       document.body.style.overflow = "hidden";
       return;
     }
     lastTrigger = trigger;
+    lastOpener = opener;
     offerId = trigger.dataset.offerId;
     tariffEl.textContent = baseTariffText(trigger);
     form.reset();
+    giftInput.checked = isGift;
+    renderGift();
     errorEl.hidden = true;
     progressEl.hidden = true;
     resetPromo();
@@ -2789,7 +2831,7 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
   function closeModal() {
     modal.hidden = true;
     document.body.style.overflow = "";
-    lastTrigger?.focus();
+    lastOpener?.focus();
   }
 
   form.addEventListener("submit", async (event) => {
@@ -2814,6 +2856,7 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
         projectId: "aiforwork",
         offerId,
         customer: { email, ...(telegram ? { telegram } : {}) },
+        isGift: giftInput.checked,
         metadata: window.introExperiment?.checkoutMetadata(),
         ...(appliedPromo ? { promoCode: appliedPromo } : {}),
       }, () => {
@@ -2855,7 +2898,13 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
 
   paymentTrigger.addEventListener("click", (event) => {
     event.preventDefault();
-    openModal(paymentTrigger);
+    openModal(paymentTrigger, paymentTrigger, false);
+    window.introExperiment?.paymentOpened();
+  });
+
+  giftTrigger.addEventListener("click", (event) => {
+    event.preventDefault();
+    openModal(paymentTrigger, giftTrigger, true);
     window.introExperiment?.paymentOpened();
   });
 
