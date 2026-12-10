@@ -408,6 +408,8 @@ API-ключи, .env/секреты, консольные команды, бра
 
 Промокод `CHEBURASHKA`: скидка 2 000 ₽, к оплате 8 000 ₽. `CHEBURASHKA_STICKLER`: ещё 1 000 ₽ за открытие всех 16 карточек, к оплате 7 000 ₽. Только для `automarathon`. Короткая ссылка `/cheburashka/` ведёт на `/?utm_source=cheburashka&utm_medium=partner&utm_campaign=dec26&promo=CHEBURASHKA`.
 
+Промокод `RUSPM`: скидка 2 000 ₽, к оплате 8 000 ₽. Только для `automarathon`; в старом оффере `late_2026_09` тот же код по-прежнему даёт 22 000 ₽. Короткая ссылка `/ruspm/` ведёт на `/?utm_source=ruspm&utm_medium=partner&utm_campaign=aug26&promo=RUSPM`.
+
 Промокод `LEADSNOTES_CLUB-366837BD89`: автомарафон за 1 ₽, не больше 5 оплат (`maxUses: 5`). Только для `automarathon`. Короткая ссылка `/leadsnotes_club/` ведёт на `/?utm_source=leadsnotes_club&utm_medium=partner&utm_campaign=dec26&promo=LEADSNOTES_CLUB-366837BD89`.
 
 Промокод `STICKLER`: скидка 1 000 ₽, к оплате 9 000 ₽. Промокод `AI_EXEE_STICKLER`: `AI-EXEE` + стиклер, скидка 3 000 ₽, к оплате 7 000 ₽. Оба действуют только на `automarathon`; комбинации заданы отдельными записями в конфиге платёжного сервиса, движка стакинга нет.
