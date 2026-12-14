@@ -402,7 +402,7 @@ API-ключи, .env/секреты, консольные команды, бра
 
 Промокод `FROMBOT`: скидка 2 000 ₽, к оплате 8 000 ₽. `FROMBOT_STICKLER`: ещё 1 000 ₽ за открытие всех 16 карточек, к оплате 7 000 ₽. Только для `automarathon`. Короткая ссылка `/frombot/` ведёт на `/?utm_source=frombot&utm_medium=partner&utm_campaign=oct26&promo=FROMBOT`.
 
-Промокод `AITOBUSINESS`: скидка 2 000 ₽, к оплате 8 000 ₽. `AITOBUSINESS_STICKLER`: ещё 1 000 ₽ за открытие всех 16 карточек, к оплате 7 000 ₽. Только для `automarathon`. Короткая ссылка `/aitobusiness/` ведёт на `/?utm_source=aitobusiness&utm_medium=partner&utm_campaign=nov26&promo=AITOBUSINESS`.
+Промокод `AITOBUSINESS`: скидка 2 000 ₽, к оплате 8 000 ₽. `AITOBUSINESS_STICKLER`: ещё 1 000 ₽ за открытие всех 16 карточек, к оплате 7 000 ₽. Только для `automarathon`. Короткая ссылка `/aitobusiness/` ведёт на `/?utm_source=aitobusiness&utm_medium=partner&utm_campaign=dec26&promo=AITOBUSINESS`.
 
 Промокод `BLACKFRIDAY`: скидка 3 000 ₽, к оплате 7 000 ₽. `BLACKFRIDAY_STICKLER`: ещё 1 000 ₽ за открытие всех 16 карточек, к оплате 6 000 ₽. Только для `automarathon`. Короткая ссылка `/blackfriday/` ведёт на `/?utm_source=blackfriday&utm_medium=owned&utm_campaign=nov26&promo=BLACKFRIDAY`.
 
