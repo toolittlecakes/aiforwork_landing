@@ -584,6 +584,36 @@ section {
   color: var(--accent);
   transform: translateX(4px);
 }
+.benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.benefits-grid p {
+  margin: 0;
+  padding: 22px 24px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  font-size: clamp(18px, 1.8vw, 23px);
+  line-height: 1.3;
+}
+.curator-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 28px;
+  padding: 24px 26px 24px 30px;
+  border: 1px solid var(--rule);
+  border-left: 8px solid var(--accent);
+  background: var(--paper);
+  box-shadow: 6px 6px 0 0 var(--ink);
+}
+.curator-banner p {
+  margin: 0;
+  font: 600 clamp(20px, 2vw, 26px)/1.15 var(--display);
+  letter-spacing: -.02em;
+}
 
 .authors {
   display: grid;
@@ -1608,6 +1638,8 @@ footer .foot-legal .legal-links { display: flex; gap: 20px; justify-self: end; }
 }
 @media (max-width: 680px) {
   :root { --header-height: 73px; }
+  .benefits-grid { grid-template-columns: 1fr; }
+  .curator-banner { align-items: flex-start; flex-direction: column; }
   section { padding: 68px 0; }
   .intro-video video { aspect-ratio: 16 / 9; object-fit: contain; }
   .tasks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1839,14 +1871,16 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
       <div class="section-head" style="margin-top: 64px;">
         <div><h2>Зачем мне это?</h2></div>
       </div>
-      <div class="check-grid">
+      <div class="benefits-grid">
         <p>научиться применять подходы в работе с ИИ для своих задач</p>
         <p>переложить скучные задачи на агента и больше отдыхать</p>
         <p>или просить повышение на работе за новые компетенции (ведь теперь можно сокращать тех, кто делает то, что может агент)</p>
         <p>разобраться в работе с ИИ за минимум времени, и не на словах, а действиями</p>
       </div>
-      <p style="margin-top: 32px;">Вас будет сопровождать личный куратор.</p>
-      <p style="margin-top: 24px;"><a class="btn ghost" href="#curator-faq" onclick="document.getElementById('curator-faq').open = true">Что там под капотом у куратора?</a></p>
+      <div class="curator-banner">
+        <p>Вас будет сопровождать личный куратор.</p>
+        <a class="btn ghost" href="#curator-faq" onclick="document.getElementById('curator-faq').open = true">Что там под капотом у куратора?</a>
+      </div>
     </div>
   </section>
 
