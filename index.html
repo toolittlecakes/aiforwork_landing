@@ -614,6 +614,7 @@ section {
   font: 600 clamp(20px, 2vw, 26px)/1.15 var(--display);
   letter-spacing: -.02em;
 }
+.curator-arrow { font-size: 28px; color: var(--accent); }
 
 .authors {
   display: grid;
@@ -1640,6 +1641,7 @@ footer .foot-legal .legal-links { display: flex; gap: 20px; justify-self: end; }
   :root { --header-height: 73px; }
   .benefits-grid { grid-template-columns: 1fr; }
   .curator-banner { align-items: flex-start; flex-direction: column; }
+  .curator-arrow { transform: rotate(90deg); }
   section { padding: 68px 0; }
   .intro-video video { aspect-ratio: 16 / 9; object-fit: contain; }
   .tasks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1872,13 +1874,14 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
         <div><h2>Зачем мне это?</h2></div>
       </div>
       <div class="benefits-grid">
-        <p>научиться применять подходы в работе с ИИ для своих задач</p>
         <p>переложить скучные задачи на агента и больше отдыхать</p>
-        <p>или просить повышение на работе за новые компетенции (ведь теперь можно сокращать тех, кто делает то, что может агент)</p>
-        <p>разобраться в работе с ИИ за минимум времени, и не на словах, а действиями</p>
+        <p>чтобы просить повышение на работе за новые компетенции (ведь теперь можно сокращать тех, кто делает только то, что может агент 🌚)</p>
+        <p>начать применять подходы в работе с ИИ для своих задач</p>
+        <p>разобраться во всем этом уже наконец-то за 15–30 минут в день и не забросить</p>
       </div>
       <div class="curator-banner">
-        <p>Вас будет сопровождать личный куратор.</p>
+        <p>🧞‍♂️ Вас будет сопровождать личный куратор.</p>
+        <span class="curator-arrow" aria-hidden="true">→</span>
         <a class="btn ghost" href="#curator-faq" onclick="document.getElementById('curator-faq').open = true">Что там под капотом у куратора?</a>
       </div>
     </div>
