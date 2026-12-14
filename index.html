@@ -614,7 +614,18 @@ section {
   letter-spacing: -.02em;
 }
 .curator-arrow { flex: 0 0 64px; width: 64px; height: 16px; color: var(--ink); }
-.curator-banner .btn { margin-left: auto; }
+.curator-button { position: relative; margin-left: auto; }
+.curator-button .btn { position: relative; z-index: 1; background: var(--paper); }
+.curator-peek {
+  position: absolute;
+  z-index: 0;
+  width: 140px;
+  height: auto;
+  top: calc(100% - 8px);
+  left: 50%;
+  transform: translateX(-50%) rotate(180deg);
+  pointer-events: none;
+}
 
 .authors {
   display: grid;
@@ -673,6 +684,7 @@ blockquote p + p,
   background: var(--bg);
 }
 .author-curator .genie { width: min(100%, 160px); }
+.author-curator .portrait img.genie { height: auto; object-fit: contain; border: 0; }
 
 .intro-video {
   margin: 0;
@@ -1642,7 +1654,7 @@ footer .foot-legal .legal-links { display: flex; gap: 20px; justify-self: end; }
   .benefits-grid { grid-template-columns: 1fr; }
   .curator-banner { align-items: flex-start; flex-direction: column; }
   .curator-arrow { flex: none; transform: rotate(90deg); transform-origin: 8px 8px; margin: 0 0 48px; }
-  .curator-banner .btn { margin-left: 0; }
+  .curator-button { margin-left: 0; }
   section { padding: 68px 0; }
   .intro-video video { aspect-ratio: 16 / 9; object-fit: contain; }
   .tasks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1883,7 +1895,10 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
       <div class="curator-banner">
         <p>Вас будет сопровождать личный куратор</p>
         <svg class="curator-arrow" viewBox="0 0 64 16" fill="none" aria-hidden="true"><path d="M0 8h62M55 1l7 7-7 7" stroke="currentColor" stroke-width="1"/></svg>
-        <a class="btn ghost" href="#curator-faq" onclick="document.getElementById('curator-faq').open = true">Что там под капотом у куратора?</a>
+        <div class="curator-button">
+          <a class="btn ghost" href="#curator-faq" onclick="document.getElementById('curator-faq').open = true">Что там под капотом у куратора?</a>
+          <img class="curator-peek" src="images/genie-peeking.png" alt="" aria-hidden="true">
+        </div>
       </div>
     </div>
   </section>
@@ -2114,9 +2129,7 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
         </article>
         <article class="author author-curator" aria-labelledby="curator-title">
           <figure class="portrait">
-            <svg class="genie" viewBox="780 60 420 520" role="img" aria-label="Синий джин с прикрытым глазом">
-              <image href="/images/marathon-genie.webp" width="1254" height="1254"/>
-            </svg>
+            <img class="genie" src="images/genie-curator.png" alt="Джин-куратор со скрещёнными руками" loading="lazy">
           </figure>
           <div>
             <h3 id="curator-title">Джин-куратор</h3>
