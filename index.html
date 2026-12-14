@@ -598,6 +598,7 @@ section {
   line-height: 1.3;
 }
 .curator-banner {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 20px;
@@ -619,13 +620,14 @@ section {
 .curator-peek {
   position: absolute;
   z-index: 0;
-  width: 140px;
+  width: 250px;
   height: auto;
-  top: calc(100% - 8px);
-  left: 50%;
-  transform: translateX(-50%) rotate(180deg);
+  top: calc(100% - 25px);
+  right: 8%;
+  transform: rotate(180deg);
   pointer-events: none;
 }
+#audience { padding-bottom: 175px; }
 
 .authors {
   display: grid;
@@ -684,7 +686,7 @@ blockquote p + p,
   background: var(--bg);
 }
 .author-curator .genie { width: min(100%, 160px); }
-.author-curator .portrait img.genie { height: auto; object-fit: contain; border: 0; }
+.author-curator .portrait img.genie { height: auto; object-fit: contain; border: 0; transform: scale(1.6); }
 
 .intro-video {
   margin: 0;
@@ -1897,8 +1899,8 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
         <svg class="curator-arrow" viewBox="0 0 64 16" fill="none" aria-hidden="true"><path d="M0 8h62M55 1l7 7-7 7" stroke="currentColor" stroke-width="1"/></svg>
         <div class="curator-button">
           <a class="btn ghost" href="#curator-faq" onclick="document.getElementById('curator-faq').open = true">Что там под капотом у куратора?</a>
-          <img class="curator-peek" src="images/genie-peeking.png" alt="" aria-hidden="true">
         </div>
+        <img class="curator-peek" src="images/genie-peeking.png" alt="" aria-hidden="true">
       </div>
     </div>
   </section>
