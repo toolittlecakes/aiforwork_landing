@@ -92,8 +92,17 @@ test("checkout and promo response contracts reject malformed successes", async (
     const b = browser(async () => Response.json(data));
     await expect(b.request("checkout", {})).rejects.toMatchObject({ code: "response.invalid" });
   }
-  const b = browser(async () => Response.json({ amountMinor: "800000" }));
-  await expect(b.request("promo", {})).rejects.toMatchObject({ code: "response.invalid" });
+  for (const data of [{ amountMinor: "800000" }, { amountMinor: 800000, sticklerCode: "WRONG" }]) {
+    const b = browser(async () => Response.json(data));
+    await expect(b.request("promo", {})).rejects.toMatchObject({ code: "response.invalid" });
+  }
+});
+
+test("the server can offer a task reward for a newly issued code", async () => {
+  for (const data of [{ amountMinor: 800000 }, { amountMinor: 800000, sticklerCode: "NEW_STICKLER" }]) {
+    const b = browser(async () => Response.json(data));
+    expect(await b.request("promo", {})).toEqual({ data, requestId: id });
+  }
 });
 
 test("promo timeout is ten seconds", async () => {

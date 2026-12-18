@@ -17,7 +17,10 @@
 
   function validResponse(kind, data) {
     if (!data || typeof data !== "object") return false;
-    if (kind === "promo") return Number.isInteger(data.amountMinor) && data.amountMinor > 0;
+    if (kind === "promo") {
+      return Number.isInteger(data.amountMinor) && data.amountMinor > 0 &&
+        (data.sticklerCode === undefined || (typeof data.sticklerCode === "string" && /^[A-ZА-ЯЁ0-9_-]{1,55}_STICKLER$/u.test(data.sticklerCode)));
+    }
     if (typeof data.paymentUrl !== "string" || typeof data.checkoutId !== "string" || data.status !== "payment_link_created") return false;
     try {
       return new URL(data.paymentUrl).protocol === "https:";
