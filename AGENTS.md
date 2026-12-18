@@ -70,8 +70,10 @@ The `Verify deployed pages` step fails the run if the live HTML lacks `og:image`
 ## Payments, Promo Codes, and Short Links
 
 - Payment backend: `https://pay.aiforwork.courses`, repo `toolittlecakes/payment-service`, current local checkout `/Users/sne/projects/aiforwork/payment-service`. Bun/Postgres on `racknerd-2`, acquiring through Tochka. `payment-service.md` here is an old design draft; use the backend README and config for current behavior.
-- Promo codes live in `src/config/payment-config.ts` under `offers.<offerId>.promoCodes`; values are final prices in kopecks. For `aiforwork` / `automarathon`, `FRIENDS` sets 8,000 RUB instead of 10,000 RUB. Check live pricing with `POST /v1/promo/check`, JSON `{ "projectId": "aiforwork", "offerId": "automarathon", "promoCode": "FRIENDS" }`.
-- Short links are static `<slug>/index.html` redirect pages in this repo, not a separate service. Copy the existing `aiexee/` pattern and add the path to both lists in `scripts/build-pages.sh`. `/friends/` points to `/?utm_source=friends&utm_medium=partner&utm_campaign=oct26&promo=FRIENDS`.
+- The payment service stores promo codes in PostgreSQL (`promo_codes`). Before publishing a link, check the final price in kopecks (`amountMinor`), redemption limit (`maxUses`) and expiry (`validUntil`) via the marathon admin bot. Verify the public price with `POST /v1/promo/check`, JSON `{ "projectId": "aiforwork", "offerId": "automarathon", "promoCode": "FRIENDS" }`.
+- For new short links, the marathon admin bot registers an unused slug and three UTM values in the payment service. Existing static links like `/friends/` keep priority. Check that a new static path will not shadow a registered short link before adding it.
+- The apex bucket routes missing paths beginning with a lowercase Latin letter or digit to `https://pay.aiforwork.courses/promo-links/<path>` via HTTP 302. Only registered single slugs resolve. Object Storage requires a nonempty matching prefix to prepend `promo-links/`, hence one rule per first character. The bucket configuration is separate from file sync. Inspect `yc storage bucket get --name aiforwork.courses --full` before reapplying with `yc storage bucket update --name aiforwork.courses --website-settings "$(jq -cnf scripts/website-settings.jq)"`. The previous settings were `{"index":"index.html"}`.
+- An optional `sticklerCode` in the promo check response controls the extra 1,000 RUB reward after 16 tasks. The admin creates the two codes separately. The landing never computes or grants a discount.
 
 ## Payment Request Diagnostics
 
