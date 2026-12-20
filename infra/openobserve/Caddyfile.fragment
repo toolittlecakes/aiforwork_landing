@@ -1,17 +1,36 @@
 (landing_telemetry) {
-    @telemetry_config {
-        path /telemetry/config.json
-        method GET
-        header_regexp Origin ^https://(www\.)?aiforwork\.courses$
+    log landing_payments {
+        output file /var/log/caddy/payment-access.log {
+            mode 0600
+            roll_size 5MiB
+            roll_keep 3
+            roll_keep_for 168h
+        }
+        format filter {
+            wrap json
+            fields {
+                request delete
+                resp_headers delete
+                user_id delete
+            }
+        }
     }
-    handle @telemetry_config {
-        header Access-Control-Allow-Origin {http.request.header.Origin}
-        header Vary Origin
-        header Cache-Control "no-store"
-        root * /var/lib/openobserve/public
-        rewrite * /config.json
-        file_server
+    @unrelated not {
+        method GET HEAD POST OPTIONS
+        path /v1/promo/check /v1/checkouts /promo-links/* /rum/v1/default/logs
     }
+    log_skip @unrelated
+    log_append method {method}
+    log_append /v1/promo/check path /v1/promo/check
+    log_append /v1/checkouts path /v1/checkouts
+    log_append /promo-links/* path /promo-links/*
+    log_append /rum/v1/default/logs path /rum/v1/default/logs
+    @payment_attempt {
+        method POST
+        path /v1/promo/check /v1/checkouts
+        header_regexp attempt X-Request-ID (?i)^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+    }
+    log_append @payment_attempt request_id {re.attempt.0}
 
     @telemetry_preflight {
         path /rum/v1/default/logs
@@ -32,6 +51,8 @@
         header_regexp Origin ^https://(www\.)?aiforwork\.courses$
     }
     handle @telemetry_logs {
+        import /etc/caddy/landing-rum-key.caddy
+        uri query o2-api-key {vars.rum_token}
         request_body {
             max_size 256KB
         }

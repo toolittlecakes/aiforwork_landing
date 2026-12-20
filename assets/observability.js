@@ -8,7 +8,7 @@
   }
 
   const pageId = crypto.randomUUID();
-  const version = "2026-10-27.1";
+  const version = "2026-12-20.1";
   const paymentEvents = new Set(["request_started", "request_slow", "request_succeeded", "request_failed", "redirect_requested", "checkout_failed"]);
   const codes = new Set(["provider.timeout", "provider.payment_link_failed", "request.rate_limited", "promo.invalid", "server.error", "client.timeout", "response.invalid", "network.error", "checkout.error"]);
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -59,6 +59,33 @@
     return true;
   }
 
+  try {
+    sdk.init({
+      // The SDK requires a nonempty value. Caddy replaces it on the way to OpenObserve.
+      clientToken: "landing",
+      site: "pay.aiforwork.courses",
+      organizationIdentifier: "default",
+      service: "landing",
+      env: "production",
+      version,
+      apiVersion: "v1",
+      insecureHTTP: false,
+      sessionSampleRate: 100,
+      telemetrySampleRate: 0,
+      trackAnonymousUser: false,
+      forwardErrorsToLogs: true,
+      forwardConsoleLogs: [],
+      forwardReports: [],
+      beforeSend,
+    });
+    sdk.logger.info("landing.page_loaded", { event: "page_loaded" });
+    state.status = "initialized";
+  } catch {
+    state.status = "unavailable";
+    console.warn("Landing monitoring: initialization failed; events are not being delivered");
+    return;
+  }
+
   window.addEventListener("payment:diagnostic", ({ detail }) => {
     if (!detail || !paymentEvents.has(detail.event)) return;
     const context = {
@@ -72,44 +99,4 @@
     const level = detail.event.endsWith("failed") ? "error" : detail.event === "request_slow" ? "warn" : "info";
     sdk.logger[level](`payment.${detail.event}`, context);
   });
-
-  async function initialize() {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3000);
-    try {
-      const response = await fetch("https://pay.aiforwork.courses/telemetry/config.json", {
-        signal: controller.signal,
-        credentials: "omit",
-        cache: "no-store",
-      });
-      if (!response.ok) throw new Error("monitoring configuration unavailable");
-      const config = await response.json();
-      if (typeof config.clientToken !== "string" || config.clientToken.length < 10) throw new Error("invalid monitoring configuration");
-      sdk.init({
-        clientToken: config.clientToken,
-        site: "pay.aiforwork.courses",
-        organizationIdentifier: "default",
-        service: "landing",
-        env: "production",
-        version,
-        apiVersion: "v1",
-        insecureHTTP: false,
-        sessionSampleRate: 100,
-        telemetrySampleRate: 0,
-        trackAnonymousUser: false,
-        forwardErrorsToLogs: true,
-        forwardConsoleLogs: [],
-        forwardReports: [],
-        beforeSend,
-      });
-      state.status = "initialized";
-      sdk.logger.info("landing.page_loaded", { event: "page_loaded" });
-    } catch {
-      state.status = "unavailable";
-      console.warn("Landing monitoring: initialization failed; events are not being delivered");
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
-  initialize();
 })();
