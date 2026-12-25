@@ -1121,6 +1121,10 @@ blockquote p + p,
 .payment-promo-apply:hover {
   border-color: var(--accent);
 }
+.payment-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .payment-promo-status {
   margin-top: 8px;
   font-size: 13px;
@@ -2329,7 +2333,8 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
               </label>
               <button type="button" class="payment-promo-apply" id="payment-promo-apply">Применить</button>
             </div>
-            <p class="payment-promo-status" id="payment-promo-status" hidden></p>
+            <p class="payment-promo-status" id="payment-promo-status" aria-live="polite" hidden></p>
+            <button type="button" class="payment-promo-toggle" id="payment-promo-remove">Без промокода — 10 000 ₽</button>
           </div>
           <p class="payment-form-error" id="payment-form-error" role="alert" hidden></p>
           <button class="btn primary payment-modal-action" id="payment-submit" type="submit">Перейти к оплате</button>
@@ -2738,6 +2743,7 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
   const promoToggle = modal.querySelector("#payment-promo-toggle");
   const promoWrap = modal.querySelector("#payment-promo-wrap");
   const promoApply = modal.querySelector("#payment-promo-apply");
+  const promoRemove = modal.querySelector("#payment-promo-remove");
   const promoStatus = modal.querySelector("#payment-promo-status");
   const closeButtons = [...modal.querySelectorAll("[data-payment-modal-close]")];
   const paymentTrigger = document.querySelector("[data-payment-trigger]");
@@ -2758,6 +2764,15 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
   let linkedPromoPending = Boolean(urlPromoCode);
   let submitting = false;
   let checkingPromo = false;
+  let promoNeedsResolution = Boolean(urlPromoCode);
+
+  function updatePaymentControls() {
+    const busy = submitting || checkingPromo || linkedPromoPending;
+    submitButton.disabled = busy || promoNeedsResolution;
+    promoApply.disabled = busy;
+    promoRemove.disabled = busy;
+    form.elements.promo.readOnly = busy;
+  }
 
   function showError(message) {
     errorEl.textContent = message;
@@ -2793,17 +2808,19 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
     promoStatus.hidden = false;
   }
 
-  function resetPromo() {
+  function clearAppliedPromo() {
     appliedPromo = null;
-    promoWrap.hidden = true;
-    promoToggle.hidden = false;
-    promoStatus.hidden = true;
-    promoStatus.classList.remove("is-ok", "is-error");
+    linkedPromo = null;
+    tariffEl.textContent = baseTariffText(lastTrigger);
+    priceCard.classList.remove("has-promo");
+    promoPrice.hidden = true;
+    promoNote.hidden = true;
     document.dispatchEvent(new CustomEvent("promo:cleared"));
   }
 
   function applyPromoToModal(promo) {
     appliedPromo = promo.code;
+    promoNeedsResolution = false;
     form.elements.promo.value = promo.code;
     promoToggle.hidden = true;
     promoWrap.hidden = false;
@@ -2827,28 +2844,24 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
       document.body.style.overflow = "hidden";
       return;
     }
+    const firstOpen = !lastTrigger;
     lastTrigger = trigger;
     lastOpener = opener;
     offerId = trigger.dataset.offerId;
-    tariffEl.textContent = baseTariffText(trigger);
-    form.reset();
     giftInput.checked = isGift;
     renderGift();
-    errorEl.hidden = true;
-    progressEl.hidden = true;
-    resetPromo();
-    submitButton.disabled = false;
-    submitButton.textContent = "Перейти к оплате";
-    if (linkedPromo) {
-      applyPromoToModal(linkedPromo);
-    } else if (urlPromoCode && linkedPromoPending) {
-      form.elements.promo.value = urlPromoCode;
-      promoToggle.hidden = true;
-      promoWrap.hidden = false;
-      promoApply.disabled = true;
-      submitButton.disabled = true;
-      setPromoStatus("Проверяем промокод…", true);
+    if (firstOpen) {
+      tariffEl.textContent = baseTariffText(trigger);
+      if (linkedPromo) {
+        applyPromoToModal(linkedPromo);
+      } else if (urlPromoCode) {
+        form.elements.promo.value = urlPromoCode;
+        promoToggle.hidden = true;
+        promoWrap.hidden = false;
+        setPromoStatus(linkedPromoPending ? "Проверяем промокод…" : promoNote.textContent, linkedPromoPending);
+      }
     }
+    updatePaymentControls();
     modal.hidden = false;
     document.body.style.overflow = "hidden";
     form.elements.email.focus();
@@ -2860,6 +2873,25 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
     form.elements.promo.focus();
   });
 
+  form.elements.promo.addEventListener("input", () => {
+    clearAppliedPromo();
+    promoNeedsResolution = true;
+    setPromoStatus("Примените промокод или выберите оплату без него.", false);
+    updatePaymentControls();
+  });
+
+  promoRemove.addEventListener("click", () => {
+    if (submitting || checkingPromo || linkedPromoPending) return;
+    clearAppliedPromo();
+    promoNeedsResolution = false;
+    form.elements.promo.value = "";
+    promoWrap.hidden = true;
+    promoToggle.hidden = false;
+    promoStatus.hidden = true;
+    errorEl.hidden = true;
+    updatePaymentControls();
+  });
+
   promoApply.addEventListener("click", async () => {
     if (submitting || checkingPromo || linkedPromoPending) return;
     const code = form.elements.promo.value.trim();
@@ -2867,16 +2899,15 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
       setPromoStatus("Введите промокод.", false);
       return;
     }
-    promoApply.disabled = true;
+    clearAppliedPromo();
+    promoNeedsResolution = true;
     checkingPromo = true;
-    submitButton.disabled = true;
+    setPromoStatus("Проверяем промокод…", true);
+    updatePaymentControls();
     try {
       const promo = await checkPromo(offerId, code);
       if (!promo) {
-        appliedPromo = null;
-        tariffEl.textContent = baseTariffText(lastTrigger);
         setPromoStatus("Промокод не найден.", false);
-        document.dispatchEvent(new CustomEvent("promo:cleared"));
         return;
       }
       applyPromoToModal(promo);
@@ -2886,8 +2917,7 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
         : "Не получилось проверить промокод. Попробуйте ещё раз.", false);
     } finally {
       checkingPromo = false;
-      promoApply.disabled = false;
-      submitButton.disabled = false;
+      updatePaymentControls();
     }
   });
 
@@ -2899,7 +2929,7 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (submitting || checkingPromo || linkedPromoPending) return;
+    if (submitting || checkingPromo || linkedPromoPending || promoNeedsResolution) return;
     const email = form.elements.email.value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
       showError("Укажите корректный email — на него придёт чек об оплате.");
@@ -2910,8 +2940,7 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
     errorEl.hidden = true;
     progressEl.hidden = true;
     submitting = true;
-    submitButton.disabled = true;
-    promoApply.disabled = true;
+    updatePaymentControls();
     submitButton.textContent = "Создаём ссылку на оплату…";
     let checkoutRequestId;
     try {
@@ -2934,13 +2963,9 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
       window.location.assign(data.paymentUrl);
     } catch (error) {
       if (error.code === "promo.invalid") {
-        appliedPromo = null;
-        form.elements.promo.value = "";
-        tariffEl.textContent = baseTariffText(lastTrigger);
-        promoStatus.hidden = true;
-        promoStatus.classList.remove("is-ok", "is-error");
-        showError("Промокод больше не действует, цена пересчитана без него. Напишите @litsky_A, если он должен работать.");
-        document.dispatchEvent(new CustomEvent("promo:cleared"));
+        clearAppliedPromo();
+        promoNeedsResolution = true;
+        setPromoStatus("Промокод больше не действует. Проверьте его ещё раз или выберите оплату без промокода.", false);
       } else {
         const messages = {
           "provider.timeout": "Банк не ответил вовремя. Попробуйте ещё раз через минуту или напишите @litsky_A.",
@@ -2953,8 +2978,7 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
       if (!error.requestId) window.dispatchEvent(new CustomEvent("payment:diagnostic", { detail: { event: "checkout_failed", requestId: checkoutRequestId, operation: "checkout", code: "checkout.error" } }));
       progressEl.hidden = true;
       submitting = false;
-      submitButton.disabled = false;
-      promoApply.disabled = false;
+      updatePaymentControls();
       submitButton.textContent = "Перейти к оплате";
     }
   });
@@ -2984,7 +3008,7 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
         promoNote.textContent = `Промокод ${normalizedCode} не действует.`;
         promoNote.classList.remove("is-checking");
         promoNote.classList.add("is-error");
-        if (!modal.hidden) setPromoStatus("Промокод не найден.", false);
+        if (lastTrigger) setPromoStatus("Промокод не найден.", false);
         return;
       }
 
@@ -2995,18 +3019,17 @@ html[data-intro-experiment="without_video"] #intro { display: none; }
       promoPrice.hidden = false;
       promoNote.textContent = `Цена по промокоду ${promo.code}`;
       promoNote.classList.remove("is-checking", "is-error");
-      if (!modal.hidden) applyPromoToModal(promo);
+      if (lastTrigger) applyPromoToModal(promo);
     } catch (error) {
       promoNote.textContent = `Не удалось проверить промокод ${normalizedCode}. Обновите страницу.`;
       promoNote.classList.remove("is-checking");
       promoNote.classList.add("is-error");
-      if (!modal.hidden) setPromoStatus(error.code === "client.timeout"
+      if (lastTrigger) setPromoStatus(error.code === "client.timeout"
         ? "Не удалось дождаться проверки промокода. Попробуйте ещё раз."
         : "Не получилось проверить промокод. Обновите страницу.", false);
     } finally {
       linkedPromoPending = false;
-      promoApply.disabled = false;
-      submitButton.disabled = false;
+      updatePaymentControls();
     }
   }
 
